@@ -56,7 +56,7 @@ func Start(cfg *Config) (*Server, error) {
 			},
 		},
 		ListenerConfigs: []turn.ListenerConfig{{
-			Listener: ln,
+			Listener:              ln,
 			RelayAddressGenerator: selfGenerator{relays, cfg},
 			PermissionHandler: func(_ net.Addr, peerIP net.IP) bool {
 				return cfg.peerAllowed(peerIP)

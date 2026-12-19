@@ -140,7 +140,16 @@ func readSocksAddr(r io.Reader, atyp byte) (*net.UDPAddr, error) {
 		if err != nil || len(ips) == 0 {
 			return nil, fmt.Errorf("can't resolve proxy relay %q", name[:n[0]])
 		}
-		return &net.UDPAddr{IP: ips[0], Port: int(binary.BigEndian.Uint16(name[n[0]:]))}, nil
+		// Relays are always allocated on udp4, so prefer an IPv4 answer even
+		// when the resolver lists IPv6 first.
+		ip := ips[0]
+		for _, candidate := range ips {
+			if candidate.To4() != nil {
+				ip = candidate
+				break
+			}
+		}
+		return &net.UDPAddr{IP: ip, Port: int(binary.BigEndian.Uint16(name[n[0]:]))}, nil
 	default:
 		return nil, fmt.Errorf("unknown address type %d", atyp)
 	}

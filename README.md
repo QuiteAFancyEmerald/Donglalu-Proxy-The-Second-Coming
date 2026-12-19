@@ -263,6 +263,14 @@ Some services refuse media from datacenter IPs. `upstreamProxy`
 SOCKS5 proxy, such as a residential one, and hands browsers the proxy's
 address as their relay, so the service only ever sees the proxy.
 
+```ts
+const relay = createRelay({
+  // The relay still needs a relay IP, detected automatically if unset, but
+  // browsers are given the proxy's relay address instead once it's set.
+  upstreamProxy: "socks5://user:pass@proxy.example.com:1080",
+});
+```
+
 - The proxy has to support **UDP ASSOCIATE**. Most SOCKS5 proxies only do
   TCP; with one of those, allocations fail and the relay logs why.
 - Leave out `user:pass@` for proxies that whitelist by IP, and whitelist
@@ -271,6 +279,13 @@ address as their relay, so the service only ever sees the proxy.
   caps how many the proxy sees at once.
 - The proxy's replies come back on the relay's own ports, so the usual
   `relayPorts` firewall rule covers them.
+- To check a proxy before starting a call, the live test allocates through
+  it, sends DNS and STUN traffic, and fails if the address peers see isn't
+  the proxy's:
+  ```sh
+  DLPCC_LIVE_PROXY=socks5://user:pass@proxy.example.com:1080 \
+    go test ./relay -run TestLiveUpstreamProxy -v
+  ```
 
 ## nginx (optional)
 

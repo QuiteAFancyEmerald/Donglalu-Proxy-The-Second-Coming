@@ -1,2 +1,2 @@
 allowBuilds:
-  '@mercuryworkshop/scramjet': set this to true or false
+  '@mercuryworkshop/scramjet': false
